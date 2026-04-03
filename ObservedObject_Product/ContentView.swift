@@ -8,14 +8,25 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject var viewModel = ProductViewModel()
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            if viewModel.isLoading {
+                ProgressView()
+            }else{
+                List(viewModel.product){ product in
+                    NavigationLink(destination: ProductDetailsView(product: product, vm: viewModel)) {
+                        Text(product.name)
+                    }
+                }
+                .navigationTitle("Product")
+            }
         }
-        .padding()
+        .onAppear(){
+            Task{
+                await viewModel.fetchProducts()
+            }
+        }
     }
 }
 
